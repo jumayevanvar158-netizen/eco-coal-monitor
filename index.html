@@ -1,172 +1,1309 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="uz">
 <head>
-<meta charset="UTF-8">
-<title>Eco Coal Monitor</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eco Coal Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --text:#102033;
+      --muted:#64748b;
+      --line:#e2e8f0;
+      --primary:#0f766e;
+      --primary-2:#14532d;
+      --danger:#dc2626;
+      --warn:#d97706;
+      --success:#16a34a;
+      --info:#0284c7;
+      --shadow:0 10px 30px rgba(15,23,42,.08);
+      --radius:18px;
+    }
 
-<style>
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--bg);
+      color:var(--text);
+    }
 
-body{
-font-family: Arial;
-background:#f4f6f9;
-margin:0;
-padding:20px;
-}
+    .container{
+      max-width:1400px;
+      margin:0 auto;
+      padding:20px;
+    }
 
-.container{
-max-width:1200px;
-margin:auto;
-}
+    .hero{
+      background:linear-gradient(135deg,#0f172a,#1f2937,#166534);
+      color:#fff;
+      padding:28px;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      margin-bottom:20px;
+    }
 
-.title{
-text-align:center;
-font-size:32px;
-margin-bottom:30px;
-}
+    .hero-top{
+      display:flex;
+      justify-content:space-between;
+      gap:20px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+    }
 
-.cards{
-display:flex;
-gap:20px;
-margin-bottom:30px;
-}
+    .badge{
+      display:inline-block;
+      background:rgba(255,255,255,.16);
+      padding:8px 14px;
+      border-radius:999px;
+      font-size:13px;
+      margin-bottom:12px;
+    }
 
-.card{
-flex:1;
-background:white;
-padding:20px;
-border-radius:10px;
-box-shadow:0 2px 6px rgba(0,0,0,0.1);
-text-align:center;
-}
+    .hero h1{
+      margin:0;
+      font-size:40px;
+      line-height:1.1;
+    }
 
-input{
-padding:10px;
-width:150px;
-margin:5px;
-}
+    .hero p{
+      margin:14px 0 0;
+      max-width:800px;
+      color:#dbeafe;
+      line-height:1.6;
+    }
 
-button{
-padding:10px 20px;
-background:#2ecc71;
-border:none;
-color:white;
-cursor:pointer;
-border-radius:5px;
-}
+    .hero-stats{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(120px,1fr));
+      gap:12px;
+      min-width:280px;
+    }
 
-.chart{
-background:white;
-padding:20px;
-border-radius:10px;
-box-shadow:0 2px 6px rgba(0,0,0,0.1);
-}
+    .mini{
+      background:rgba(255,255,255,.12);
+      border-radius:16px;
+      padding:14px;
+      backdrop-filter: blur(6px);
+    }
 
-</style>
+    .mini .label{
+      font-size:12px;
+      color:#dbeafe;
+    }
 
+    .mini .value{
+      font-size:24px;
+      font-weight:700;
+      margin-top:6px;
+    }
+
+    .grid-4{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:16px;
+      margin-bottom:20px;
+    }
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      border:1px solid #edf2f7;
+    }
+
+    .stat-card{
+      padding:18px;
+    }
+
+    .stat-title{
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .stat-value{
+      font-size:28px;
+      font-weight:700;
+      margin-top:8px;
+    }
+
+    .stat-hint{
+      color:var(--muted);
+      font-size:12px;
+      margin-top:8px;
+    }
+
+    .tabs{
+      display:flex;
+      gap:10px;
+      margin-bottom:18px;
+      flex-wrap:wrap;
+    }
+
+    .tab-btn{
+      border:none;
+      background:#fff;
+      padding:12px 18px;
+      border-radius:14px;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow:var(--shadow);
+      color:#334155;
+    }
+
+    .tab-btn.active{
+      background:var(--primary);
+      color:#fff;
+    }
+
+    .tab-content{
+      display:none;
+    }
+
+    .tab-content.active{
+      display:block;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:1.2fr .8fr;
+      gap:18px;
+    }
+
+    .section{
+      padding:20px;
+    }
+
+    .section h2{
+      margin:0 0 8px;
+      font-size:22px;
+    }
+
+    .section p.sub{
+      margin:0 0 16px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .form-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:14px;
+    }
+
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+
+    .field label{
+      font-size:13px;
+      color:#334155;
+      font-weight:600;
+    }
+
+    input, select, textarea{
+      width:100%;
+      padding:12px 14px;
+      border:1px solid #cbd5e1;
+      border-radius:12px;
+      background:#fff;
+      outline:none;
+      font-size:14px;
+    }
+
+    textarea{
+      resize:vertical;
+      min-height:100px;
+    }
+
+    .full{
+      grid-column:1 / -1;
+    }
+
+    .subbox{
+      background:#f8fafc;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      padding:16px;
+    }
+
+    .subbox h3{
+      margin:0 0 14px;
+      font-size:16px;
+    }
+
+    .inline-grid-4{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+    }
+
+    .inline-grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+    }
+
+    .indicator-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:12px;
+      margin-top:8px;
+    }
+
+    .indicator{
+      padding:16px;
+      border-radius:16px;
+      border:1px solid #e2e8f0;
+      background:#fff;
+    }
+
+    .indicator small{
+      color:var(--muted);
+      display:block;
+      margin-bottom:8px;
+    }
+
+    .indicator strong{
+      font-size:28px;
+    }
+
+    .indicator.blue{background:#eff6ff}
+    .indicator.cyan{background:#ecfeff}
+    .indicator.amber{background:#fffbeb}
+    .indicator.green{background:#ecfdf5}
+
+    .btn-row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:14px;
+    }
+
+    .btn{
+      border:none;
+      border-radius:12px;
+      padding:12px 18px;
+      cursor:pointer;
+      font-weight:700;
+    }
+
+    .btn-primary{
+      background:var(--primary);
+      color:#fff;
+    }
+
+    .btn-outline{
+      background:#fff;
+      color:#0f172a;
+      border:1px solid #cbd5e1;
+    }
+
+    .status-pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 12px;
+      border-radius:999px;
+      color:#fff;
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .risk-low{background:var(--success)}
+    .risk-mid{background:var(--warn)}
+    .risk-high{background:var(--danger)}
+
+    .eval-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:12px;
+      margin-top:14px;
+    }
+
+    .eval-item{
+      background:#f8fafc;
+      border-radius:14px;
+      padding:14px;
+      border:1px solid #e2e8f0;
+    }
+
+    .eval-item .k{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .eval-item .v{
+      font-size:24px;
+      font-weight:700;
+      margin-top:6px;
+    }
+
+    .chart-grid{
+      display:grid;
+      grid-template-columns:2fr 1fr;
+      gap:18px;
+    }
+
+    .chart-card{
+      padding:20px;
+    }
+
+    .chart-card h3{
+      margin:0 0 8px;
+    }
+
+    .chart-card p{
+      margin:0 0 14px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .chart-large{
+      margin-top:18px;
+      padding:20px;
+    }
+
+    .toolbar{
+      display:grid;
+      grid-template-columns:1fr 220px;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .entry-list{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+
+    .entry{
+      padding:18px;
+      border:1px solid #e2e8f0;
+      border-radius:18px;
+      background:#fff;
+    }
+
+    .entry-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+    }
+
+    .entry-title{
+      font-size:20px;
+      font-weight:700;
+    }
+
+    .entry-sub{
+      color:var(--muted);
+      margin-top:4px;
+      font-size:14px;
+    }
+
+    .entry-grid{
+      margin-top:14px;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:10px;
+    }
+
+    .entry-cell{
+      background:#f8fafc;
+      border-radius:12px;
+      padding:12px;
+      border:1px solid #e2e8f0;
+    }
+
+    .entry-cell small{
+      color:var(--muted);
+      display:block;
+      margin-bottom:6px;
+    }
+
+    .entry-cell strong{
+      font-size:16px;
+    }
+
+    .notes{
+      margin-top:12px;
+      padding:12px;
+      border-radius:12px;
+      background:#f8fafc;
+      color:#475569;
+      border:1px solid #e2e8f0;
+    }
+
+    .ranking-grid{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:14px;
+      margin-top:18px;
+    }
+
+    .rank-card{
+      padding:18px;
+      border:1px solid #e2e8f0;
+      border-radius:16px;
+      background:#fff;
+    }
+
+    .rank-top{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+    }
+
+    .rank-num{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .rank-title{
+      font-size:18px;
+      font-weight:700;
+      margin-top:6px;
+    }
+
+    .rank-stats{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+
+    .rank-stat{
+      background:#f8fafc;
+      border-radius:12px;
+      padding:12px;
+      border:1px solid #e2e8f0;
+    }
+
+    .rank-stat small{
+      color:var(--muted);
+      display:block;
+      margin-bottom:6px;
+    }
+
+    .empty{
+      text-align:center;
+      padding:30px;
+      color:var(--muted);
+      background:#fff;
+      border-radius:16px;
+      border:1px solid #e2e8f0;
+    }
+
+    @media (max-width:1100px){
+      .grid-4,.ranking-grid,.entry-grid,.inline-grid-4,.inline-grid-3,.indicator-grid,.eval-grid{
+        grid-template-columns:repeat(2,1fr);
+      }
+      .layout,.chart-grid{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width:700px){
+      .grid-4,.ranking-grid,.entry-grid,.inline-grid-4,.inline-grid-3,.indicator-grid,.eval-grid,.form-grid,.toolbar,.hero-stats{
+        grid-template-columns:1fr;
+      }
+      .hero h1{font-size:30px}
+      .container{padding:14px}
+    }
+  </style>
 </head>
-
 <body>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge">Real-time ekologik monitoring platformasi</div>
+          <h1>Eco Coal Monitor</h1>
+          <p>
+            Ko‘mir konlari, ko‘mir zavodlari va ko‘mirdan foydalanuvchi obyektlarda
+            havo ifloslanishi, oqava suv va qattiq chiqindilarni hisoblash,
+            baholash, reytinglash va prognoz qilish uchun interaktiv web dashboard.
+          </p>
+        </div>
 
-<div class="container">
+        <div class="hero-stats">
+          <div class="mini">
+            <div class="label">Yozuvlar soni</div>
+            <div class="value" id="heroRecords">0</div>
+          </div>
+          <div class="mini">
+            <div class="label">Faol modul</div>
+            <div class="value">Eco</div>
+          </div>
+          <div class="mini">
+            <div class="label">Saqlash turi</div>
+            <div class="value">Local</div>
+          </div>
+          <div class="mini">
+            <div class="label">Holat</div>
+            <div class="value">Live</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<div class="title">
-Eco Coal Monitor Dashboard
-</div>
+    <div class="grid-4">
+      <div class="card stat-card">
+        <div class="stat-title">Jami CO₂</div>
+        <div class="stat-value" id="totalCO2">0 t</div>
+        <div class="stat-hint">Tanlangan filtrlarga ko‘ra</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-title">Jami chang</div>
+        <div class="stat-value" id="totalDust">0 kg</div>
+        <div class="stat-hint">Havo chiqindilari</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-title">Jami oqava suv</div>
+        <div class="stat-value" id="totalWater">0 m³</div>
+        <div class="stat-hint">Suv ifloslanishi</div>
+      </div>
+      <div class="card stat-card">
+        <div class="stat-title">Jami qattiq chiqindi</div>
+        <div class="stat-value" id="totalSolid">0 kg</div>
+        <div class="stat-hint">Kul, shlak va boshqa chiqindilar</div>
+      </div>
+    </div>
 
-<div class="cards">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="inputTab">Ma'lumot kiritish</button>
+      <button class="tab-btn" data-tab="analyticsTab">Tahlil</button>
+      <button class="tab-btn" data-tab="databaseTab">Baza</button>
+    </div>
 
-<div class="card">
-<h3>CO2 Emission</h3>
-<p id="co2">0</p>
-</div>
+    <div class="tab-content active" id="inputTab">
+      <div class="layout">
+        <div class="card section">
+          <h2>Yangi ekologik yozuv</h2>
+          <p class="sub">Natijalarni o‘zingiz kiritasiz. Tizim hisob, indeks, ekologik risk va reyting beradi.</p>
 
-<div class="card">
-<h3>Waste Water</h3>
-<p id="water">0</p>
-</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="date">Sana</label>
+              <input type="date" id="date">
+            </div>
 
-<div class="card">
-<h3>Solid Waste</h3>
-<p id="solid">0</p>
-</div>
+            <div class="field">
+              <label for="siteName">Obyekt nomi</label>
+              <input type="text" id="siteName" placeholder="Masalan: Angren ko‘mir koni">
+            </div>
 
-</div>
+            <div class="field">
+              <label for="siteType">Obyekt turi</label>
+              <select id="siteType">
+                <option value="coal_mine">Ko‘mir koni</option>
+                <option value="coal_plant">Ko‘mir zavodi</option>
+                <option value="coal_user">Ko‘mirdan foydalanuvchi obyekt</option>
+              </select>
+            </div>
 
-<div>
+            <div class="field">
+              <label for="coalProcessedTons">Qayta ishlangan / ishlatilgan ko‘mir (tonna)</label>
+              <input type="number" id="coalProcessedTons" placeholder="0">
+            </div>
 
-<input type="number" id="co2Input" placeholder="CO2">
-<input type="number" id="waterInput" placeholder="Waste water">
-<input type="number" id="solidInput" placeholder="Solid waste">
+            <div class="field">
+              <label for="fuelUsedTons">Qo‘shimcha yoqilg‘i (tonna)</label>
+              <input type="number" id="fuelUsedTons" placeholder="0">
+            </div>
 
-<button onclick="addData()">Add Data</button>
+            <div class="field">
+              <label for="electricityKwh">Elektr energiya sarfi (kWh)</label>
+              <input type="number" id="electricityKwh" placeholder="0">
+            </div>
 
-</div>
+            <div class="field">
+              <label for="waterUsedM3">Suv sarfi (m³)</label>
+              <input type="number" id="waterUsedM3" placeholder="0">
+            </div>
 
-<br>
+            <div class="field">
+              <label for="productionHours">Ish vaqti (soat)</label>
+              <input type="number" id="productionHours" placeholder="0">
+            </div>
 
-<div class="chart">
+            <div class="full subbox">
+              <h3>Emission calculator</h3>
+              <div class="inline-grid-4">
+                <div class="indicator green">
+                  <small>Taxminiy CO₂</small>
+                  <strong id="calcCO2">0 t</strong>
+                </div>
+                <div class="indicator green">
+                  <small>Taxminiy SO₂</small>
+                  <strong id="calcSO2">0 kg</strong>
+                </div>
+                <div class="indicator green">
+                  <small>Taxminiy NOx</small>
+                  <strong id="calcNOx">0 kg</strong>
+                </div>
+                <div class="indicator green">
+                  <small>Taxminiy chang</small>
+                  <strong id="calcDust">0 kg</strong>
+                </div>
+              </div>
+            </div>
 
-<canvas id="chart"></canvas>
+            <div class="full subbox">
+              <h3>Havo ifloslanishi</h3>
+              <div class="inline-grid-4">
+                <div class="field">
+                  <label for="rawDustKg">Filtrsiz chang (kg)</label>
+                  <input type="number" id="rawDustKg" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="stackDustKg">Filtrdan keyin chang (kg)</label>
+                  <input type="number" id="stackDustKg" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="co2Tons">CO₂ (tonna)</label>
+                  <input type="number" id="co2Tons" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="so2Kg">SO₂ (kg)</label>
+                  <input type="number" id="so2Kg" placeholder="0">
+                </div>
+              </div>
+              <div class="inline-grid-4" style="margin-top:12px;">
+                <div class="field">
+                  <label for="noxKg">NOx (kg)</label>
+                  <input type="number" id="noxKg" placeholder="0">
+                </div>
+              </div>
+            </div>
 
-</div>
+            <div class="full subbox">
+              <h3>Oqava suv</h3>
+              <div class="inline-grid-3">
+                <div class="field">
+                  <label for="wastewaterM3">Oqava suv (m³)</label>
+                  <input type="number" id="wastewaterM3" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="wastewaterCodKg">COD (kg)</label>
+                  <input type="number" id="wastewaterCodKg" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="wastewaterTssKg">TSS (kg)</label>
+                  <input type="number" id="wastewaterTssKg" placeholder="0">
+                </div>
+              </div>
+            </div>
 
-</div>
+            <div class="full subbox">
+              <h3>Qattiq chiqindilar</h3>
+              <div class="inline-grid-3">
+                <div class="field">
+                  <label for="solidWasteKg">Jami qattiq chiqindi (kg)</label>
+                  <input type="number" id="solidWasteKg" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="ashSlagKg">Kul va shlak (kg)</label>
+                  <input type="number" id="ashSlagKg" placeholder="0">
+                </div>
+                <div class="field">
+                  <label for="hazardousWasteKg">Xavfli chiqindi (kg)</label>
+                  <input type="number" id="hazardousWasteKg" placeholder="0">
+                </div>
+              </div>
+            </div>
 
-<script>
+            <div class="full">
+              <div class="indicator-grid">
+                <div class="indicator blue">
+                  <small>Filter efficiency analysis</small>
+                  <strong id="filterEfficiency">0 %</strong>
+                </div>
+                <div class="indicator cyan">
+                  <small>Water pollution index</small>
+                  <strong id="waterIndex">0</strong>
+                </div>
+                <div class="indicator amber">
+                  <small>Ekologik risk indikatori</small>
+                  <strong id="liveRiskLabel">Past</strong>
+                </div>
+              </div>
+            </div>
 
-let labels=[]
-let co2=[]
-let water=[]
-let solid=[]
+            <div class="field full">
+              <label for="notes">Izoh</label>
+              <textarea id="notes" placeholder="Texnologik holat, filtrlash samaradorligi, avariya holati va boshqalar"></textarea>
+            </div>
+          </div>
 
-const ctx=document.getElementById("chart")
+          <div class="btn-row">
+            <button class="btn btn-primary" id="saveBtn">Saqlash</button>
+            <button class="btn btn-outline" id="exportJsonBtn">JSON yuklab olish</button>
+            <button class="btn btn-outline" id="exportCsvBtn">CSV yuklab olish</button>
+            <button class="btn btn-outline" id="clearBtn">Formani tozalash</button>
+          </div>
+        </div>
 
-const chart=new Chart(ctx,{
-type:"line",
-data:{
-labels:labels,
-datasets:[
-{
-label:"CO2",
-data:co2,
-borderColor:"red"
-},
-{
-label:"Waste water",
-data:water,
-borderColor:"blue"
-},
-{
-label:"Solid waste",
-data:solid,
-borderColor:"green"
-}
-]
-}
-})
+        <div>
+          <div class="card section" style="margin-bottom:18px;">
+            <h2>Joriy baholash</h2>
+            <p class="sub">Oxirgi yozuv asosida indikatorlar, filtr samaradorligi va suv indeksi</p>
 
-function addData(){
+            <div id="latestBox" class="empty">Hali ma'lumot kiritilmagan. Avval yozuv qo‘shing.</div>
 
-let c=document.getElementById("co2Input").value
-let w=document.getElementById("waterInput").value
-let s=document.getElementById("solidInput").value
+            <div id="latestDetails" style="display:none;">
+              <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px;">
+                <div>
+                  <div style="font-size:13px;color:var(--muted)">Oxirgi obyekt</div>
+                  <div id="latestName" style="font-weight:700;font-size:18px;margin-top:6px;">-</div>
+                  <div id="latestMeta" style="font-size:13px;color:var(--muted);margin-top:4px;">-</div>
+                </div>
+                <div id="latestRiskPill" class="status-pill risk-low">Past risk</div>
+              </div>
 
-labels.push(labels.length+1)
+              <div class="eval-grid">
+                <div class="eval-item">
+                  <div class="k">Chang intensivligi</div>
+                  <div class="v" id="latestDustIntensity">0 kg/t</div>
+                </div>
+                <div class="eval-item">
+                  <div class="k">CO₂ intensivligi</div>
+                  <div class="v" id="latestCO2Intensity">0 t/t</div>
+                </div>
+                <div class="eval-item">
+                  <div class="k">Suv intensivligi</div>
+                  <div class="v" id="latestWaterIntensity">0 m³/t</div>
+                </div>
+                <div class="eval-item">
+                  <div class="k">Qattiq chiqindi intensivligi</div>
+                  <div class="v" id="latestSolidIntensity">0 kg/t</div>
+                </div>
+                <div class="eval-item">
+                  <div class="k">Filtr samaradorligi</div>
+                  <div class="v" id="latestFilterValue">0 %</div>
+                </div>
+                <div class="eval-item">
+                  <div class="k">Water pollution index</div>
+                  <div class="v" id="latestWaterIndex">0</div>
+                </div>
+                <div class="eval-item" style="grid-column:1/-1;">
+                  <div class="k">Suv sifati klassi</div>
+                  <div class="v" id="latestWaterClass">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
 
-co2.push(c)
-water.push(w)
-solid.push(s)
+          <div class="card section">
+            <h2>Prognoz logikasi</h2>
+            <p class="sub">Hozircha soddalashtirilgan trend model</p>
 
-chart.update()
+            <div class="subbox" style="margin-bottom:10px;">Oxirgi 3 ta yozuvning o‘rtachasi olinadi.</div>
+            <div class="subbox" style="margin-bottom:10px;">So‘nggi o‘zgarish trend sifatida qo‘shiladi.</div>
+            <div class="subbox" style="margin-bottom:10px;">Keyingi 3 davr uchun CO₂, oqava suv va qattiq chiqindi prognozi tuziladi.</div>
+            <div class="subbox" style="background:#ecfdf5;color:#166534;">AI ishlatilmaydi, faqat formulali trend va statistik yaqinlashtirish ishlatiladi.</div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-document.getElementById("co2").innerText=c
-document.getElementById("water").innerText=w
-document.getElementById("solid").innerText=s
+    <div class="tab-content" id="analyticsTab">
+      <div class="chart-grid">
+        <div class="card chart-card">
+          <h3>Vaqt bo‘yicha chiqindilar dinamikasi</h3>
+          <p>Asosiy ko‘rsatkichlarning vaqt bo‘yicha o‘zgarishi</p>
+          <canvas id="mainChart" height="130"></canvas>
+        </div>
 
-}
+        <div class="card chart-card">
+          <h3>3 davrlik prognoz</h3>
+          <p>Trend asosidagi yaqin prognoz</p>
+          <canvas id="forecastChart" height="130"></canvas>
+        </div>
+      </div>
 
-</script>
+      <div class="card chart-large">
+        <h3 style="margin:0 0 8px;">Zavod ekologik reytingi</h3>
+        <p style="margin:0 0 18px;color:var(--muted);">Obyektlar ekologik ball bo‘yicha saralanadi</p>
+        <div id="rankingList" class="ranking-grid"></div>
+      </div>
+    </div>
 
+    <div class="tab-content" id="databaseTab">
+      <div class="card section">
+        <h2>Kiritilgan yozuvlar bazasi</h2>
+        <p class="sub">Qidirish, filtrlash va tarixni ko‘rish</p>
+
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Obyekt nomi yoki izoh bo‘yicha qidirish">
+          <select id="filterType">
+            <option value="all">Barcha obyektlar</option>
+            <option value="coal_mine">Ko‘mir koni</option>
+            <option value="coal_plant">Ko‘mir zavodi</option>
+            <option value="coal_user">Ko‘mirdan foydalanuvchi obyekt</option>
+          </select>
+        </div>
+
+        <div id="entryList" class="entry-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "eco-coal-monitor-static-v2";
+
+    const siteTypeLabel = {
+      coal_mine: "Ko‘mir koni",
+      coal_plant: "Ko‘mir zavodi",
+      coal_user: "Ko‘mirdan foydalanuvchi obyekt"
+    };
+
+    const emissionFactor = {
+      co2: 2.4,
+      so2: 20,
+      nox: 6,
+      dust: 10
+    };
+
+    const formIds = [
+      "date","siteName","siteType","coalProcessedTons","fuelUsedTons","electricityKwh",
+      "waterUsedM3","productionHours","rawDustKg","stackDustKg","co2Tons","so2Kg","noxKg",
+      "wastewaterM3","wastewaterCodKg","wastewaterTssKg","solidWasteKg","ashSlagKg",
+      "hazardousWasteKg","notes"
+    ];
+
+    let entries = [];
+
+    function num(v){
+      const n = Number(v);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function round2(n){
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function riskClass(score){
+      if(score < 40) return { label:"Past", className:"risk-low" };
+      if(score < 90) return { label:"O‘rta", className:"risk-mid" };
+      return { label:"Yuqori", className:"risk-high" };
+    }
+
+    function calcIntensity(entry){
+      const coal = Math.max(num(entry.coalProcessedTons), 1);
+      return {
+        dustPerTon: round2(num(entry.stackDustKg) / coal),
+        co2PerTon: round2(num(entry.co2Tons) / coal),
+        wastewaterPerTon: round2(num(entry.wastewaterM3) / coal),
+        solidWastePerTon: round2(num(entry.solidWasteKg) / coal)
+      };
+    }
+
+    function calcWaterIndex(entry){
+      return round2(
+        num(entry.wastewaterCodKg) * 0.35 +
+        num(entry.wastewaterTssKg) * 0.25 +
+        num(entry.wastewaterM3) * 0.4
+      );
+    }
+
+    function waterClass(index){
+      if(index < 50) return "Yaxshi";
+      if(index < 120) return "O‘rta";
+      return "Yomon";
+    }
+
+    function calcFilterEfficiency(entry){
+      const raw = num(entry.rawDustKg);
+      const clean = num(entry.stackDustKg);
+      if(raw <= 0) return 0;
+      return round2(((raw - clean) / raw) * 100);
+    }
+
+    function calcRisk(entry){
+      const intensity = calcIntensity(entry);
+      const score =
+        intensity.dustPerTon * 18 +
+        intensity.co2PerTon * 8 +
+        intensity.wastewaterPerTon * 12 +
+        intensity.solidWastePerTon * 0.08 +
+        num(entry.hazardousWasteKg) * 0.01 +
+        num(entry.wastewaterCodKg) * 0.04;
+
+      return {
+        value: round2(score),
+        ...riskClass(score)
+      };
+    }
+
+    function buildForecast(list, key, periods = 3){
+      if(!list.length) return [];
+      const sorted = [...list].sort((a,b)=>a.date.localeCompare(b.date));
+      const series = sorted.map(e => num(e[key]));
+      const last = series[series.length - 1] || 0;
+      const avg = series.slice(Math.max(0, series.length - 3)).reduce((a,b)=>a+b,0) / Math.min(3, series.length);
+      const trend = series.length >= 2 ? series[series.length - 1] - series[series.length - 2] : 0;
+
+      const result = [];
+      for(let i=1;i<=periods;i++){
+        const predicted = Math.max(0, avg + trend * 0.6 * i + last * 0.03 * i);
+        result.push(round2(predicted));
+      }
+      return result;
+    }
+
+    function getFormData(){
+      const data = {};
+      formIds.forEach(id => data[id] = document.getElementById(id).value);
+      return data;
+    }
+
+    function setToday(){
+      document.getElementById("date").value = new Date().toISOString().slice(0,10);
+    }
+
+    function clearForm(){
+      formIds.forEach(id => {
+        const el = document.getElementById(id);
+        if(el.tagName === "SELECT"){
+          if(id === "siteType") el.value = "coal_mine";
+        } else {
+          el.value = "";
+        }
+      });
+      setToday();
+      updateLiveCalculations();
+    }
+
+    function saveEntries(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function loadEntries(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        entries = raw ? JSON.parse(raw) : [];
+      }catch{
+        entries = [];
+      }
+    }
+
+    function downloadFile(filename, content, mime){
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function toCSV(rows){
+      if(!rows.length) return "";
+      const headers = Object.keys(rows[0]);
+      const esc = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+      return [headers.join(","), ...rows.map(r => headers.map(h => esc(r[h])).join(","))].join("\n");
+    }
+
+    function updateLiveCalculations(){
+      const form = getFormData();
+      const coal = num(form.coalProcessedTons);
+
+      const calcCO2 = round2(coal * emissionFactor.co2);
+      const calcSO2 = round2(coal * emissionFactor.so2);
+      const calcNOx = round2(coal * emissionFactor.nox);
+      const calcDust = round2(coal * emissionFactor.dust);
+
+      document.getElementById("calcCO2").textContent = `${calcCO2} t`;
+      document.getElementById("calcSO2").textContent = `${calcSO2} kg`;
+      document.getElementById("calcNOx").textContent = `${calcNOx} kg`;
+      document.getElementById("calcDust").textContent = `${calcDust} kg`;
+
+      const filter = calcFilterEfficiency(form);
+      const wIndex = calcWaterIndex(form);
+      const risk = calcRisk(form);
+
+      document.getElementById("filterEfficiency").textContent = `${filter} %`;
+      document.getElementById("waterIndex").textContent = `${wIndex}`;
+      document.getElementById("liveRiskLabel").textContent = risk.label;
+    }
+
+    function filteredEntries(){
+      const q = document.getElementById("searchInput").value.toLowerCase();
+      const t = document.getElementById("filterType").value;
+      return entries.filter(entry => {
+        const textOk = `${entry.siteName} ${entry.notes}`.toLowerCase().includes(q);
+        const typeOk = t === "all" ? true : entry.siteType === t;
+        return textOk && typeOk;
+      });
+    }
+
+    function updateTotals(list){
+      const totals = list.reduce((acc,e)=>{
+        acc.co2 += num(e.co2Tons);
+        acc.dust += num(e.stackDustKg);
+        acc.water += num(e.wastewaterM3);
+        acc.solid += num(e.solidWasteKg);
+        return acc;
+      }, {co2:0,dust:0,water:0,solid:0});
+
+      document.getElementById("totalCO2").textContent = `${round2(totals.co2)} t`;
+      document.getElementById("totalDust").textContent = `${round2(totals.dust)} kg`;
+      document.getElementById("totalWater").textContent = `${round2(totals.water)} m³`;
+      document.getElementById("totalSolid").textContent = `${round2(totals.solid)} kg`;
+      document.getElementById("heroRecords").textContent = entries.length;
+    }
+
+    function renderLatest(list){
+      if(!list.length){
+        document.getElementById("latestBox").style.display = "block";
+        document.getElementById("latestDetails").style.display = "none";
+        return;
+      }
+
+      const latest = [...list].sort((a,b)=>b.date.localeCompare(a.date))[0];
+      const intensity = calcIntensity(latest);
+      const risk = calcRisk(latest);
+      const filter = calcFilterEfficiency(latest);
+      const wIndex = calcWaterIndex(latest);
+      const wClass = waterClass(wIndex);
+
+      document.getElementById("latestBox").style.display = "none";
+      document.getElementById("latestDetails").style.display = "block";
+
+      document.getElementById("latestName").textContent = latest.siteName;
+      document.getElementById("latestMeta").textContent = `${siteTypeLabel[latest.siteType]} • ${latest.date}`;
+
+      const pill = document.getElementById("latestRiskPill");
+      pill.className = `status-pill ${risk.className}`;
+      pill.textContent = `${risk.label} risk`;
+
+      document.getElementById("latestDustIntensity").textContent = `${intensity.dustPerTon} kg/t`;
+      document.getElementById("latestCO2Intensity").textContent = `${intensity.co2PerTon} t/t`;
+      document.getElementById("latestWaterIntensity").textContent = `${intensity.wastewaterPerTon} m³/t`;
+      document.getElementById("latestSolidIntensity").textContent = `${intensity.solidWastePerTon} kg/t`;
+      document.getElementById("latestFilterValue").textContent = `${filter} %`;
+      document.getElementById("latestWaterIndex").textContent = `${wIndex}`;
+      document.getElementById("latestWaterClass").textContent = wClass;
+    }
+
+    function renderEntries(list){
+      const box = document.getElementById("entryList");
+      if(!list.length){
+        box.innerHTML = `<div class="empty">Filtr bo‘yicha yozuv topilmadi.</div>`;
+        return;
+      }
+
+      box.innerHTML = [...list]
+        .sort((a,b)=>b.date.localeCompare(a.date))
+        .map(entry=>{
+          const risk = calcRisk(entry);
+          const filter = calcFilterEfficiency(entry);
+          const waterIdx = calcWaterIndex(entry);
+
+          return `
+            <div class="entry">
+              <div class="entry-top">
+                <div>
+                  <div class="entry-title">${entry.siteName}</div>
+                  <div class="entry-sub">${entry.date} • ${siteTypeLabel[entry.siteType]}</div>
+                </div>
+                <div class="status-pill ${risk.className}">${risk.label} risk • ${risk.value}</div>
+              </div>
+
+              <div class="entry-grid">
+                <div class="entry-cell"><small>Ko‘mir</small><strong>${num(entry.coalProcessedTons)} t</strong></div>
+                <div class="entry-cell"><small>CO₂</small><strong>${num(entry.co2Tons)} t</strong></div>
+                <div class="entry-cell"><small>Chang</small><strong>${num(entry.stackDustKg)} kg</strong></div>
+                <div class="entry-cell"><small>SO₂</small><strong>${num(entry.so2Kg)} kg</strong></div>
+                <div class="entry-cell"><small>NOx</small><strong>${num(entry.noxKg)} kg</strong></div>
+                <div class="entry-cell"><small>Oqava suv</small><strong>${num(entry.wastewaterM3)} m³</strong></div>
+                <div class="entry-cell"><small>Qattiq chiqindi</small><strong>${num(entry.solidWasteKg)} kg</strong></div>
+                <div class="entry-cell"><small>Xavfli chiqindi</small><strong>${num(entry.hazardousWasteKg)} kg</strong></div>
+                <div class="entry-cell"><small>Filtr samaradorligi</small><strong>${filter} %</strong></div>
+                <div class="entry-cell"><small>Water index</small><strong>${waterIdx}</strong></div>
+                <div class="entry-cell"><small>Suv klassi</small><strong>${waterClass(waterIdx)}</strong></div>
+                <div class="entry-cell"><small>Risk ball</small><strong>${risk.value}</strong></div>
+              </div>
+
+              ${entry.notes ? `<div class="notes">${entry.notes}</div>` : ""}
+            </div>
+          `;
+        }).join("");
+    }
+
+    function buildPlantRanking(list){
+      const grouped = {};
+      list.forEach(entry=>{
+        if(!grouped[entry.siteName]) grouped[entry.siteName] = [];
+        grouped[entry.siteName].push(entry);
+      });
+
+      return Object.entries(grouped)
+        .map(([siteName, records])=>{
+          const avgRisk = records.reduce((s,r)=>s + calcRisk(r).value, 0) / records.length;
+          const ecoScore = round2(Math.max(0, 100 - avgRisk));
+          const status = ecoScore >= 75 ? "Yaxshi" : ecoScore >= 45 ? "O‘rta" : "Past";
+          const riskClassName = ecoScore >= 75 ? "risk-low" : ecoScore >= 45 ? "risk-mid" : "risk-high";
+          return { siteName, records: records.length, ecoScore, status, riskClassName };
+        })
+        .sort((a,b)=>b.ecoScore - a.ecoScore);
+    }
+
+    function renderRanking(list){
+      const rankBox = document.getElementById("rankingList");
+      const ranking = buildPlantRanking(list);
+
+      if(!ranking.length){
+        rankBox.innerHTML = `<div class="empty" style="grid-column:1/-1;">Reyting uchun yetarli ma'lumot yo‘q.</div>`;
+        return;
+      }
+
+      rankBox.innerHTML = ranking.map((plant, idx)=>`
+        <div class="rank-card">
+          <div class="rank-top">
+            <div>
+              <div class="rank-num">#${idx + 1} reyting</div>
+              <div class="rank-title">${plant.siteName}</div>
+            </div>
+            <div class="status-pill ${plant.riskClassName}">${plant.status}</div>
+          </div>
+
+          <div class="rank-stats">
+            <div class="rank-stat">
+              <small>Eco ball</small>
+              <strong>${plant.ecoScore}</strong>
+            </div>
+            <div class="rank-stat">
+              <small>Yozuvlar</small>
+              <strong>${plant.records}</strong>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    const mainChart = new Chart(document.getElementById("mainChart"), {
+      type: "line",
+      data: {
+        labels: [],
+        datasets: [
+          { label: "CO₂", data: [], borderColor: "#dc2626", backgroundColor: "rgba(220,38,38,.1)", tension: .35 },
+          { label: "Chang", data: [], borderColor: "#0f766e", backgroundColor: "rgba(15,118,110,.1)", tension: .35 },
+          { label: "Oqava suv", data: [], borderColor: "#0284c7", backgroundColor: "rgba(2,132,199,.1)", tension: .35 },
+          { label: "Qattiq chiqindi", data: [], borderColor: "#7c3aed", backgroundColor: "rgba(124,58,237,.1)", tension: .35 }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: "top" } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    const forecastChart = new Chart(document.getElementById("forecastChart"), {
+      type: "bar",
+      data: {
+        labels: ["Prognoz 1-oy", "Prognoz 2-oy", "Prognoz 3-oy"],
+        datasets: [
+          { label: "CO₂", data: [], backgroundColor: "rgba(220,38,38,.7)" },
+          { label: "Oqava suv", data: [], backgroundColor: "rgba(2,132,199,.7)" },
+          { label: "Qattiq chiqindi", data: [], backgroundColor: "rgba(124,58,237,.7)" }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { position: "top" } },
+        scales: { y: { beginAtZero: true } }
+      }
+    });
+
+    function updateCharts(list){
+      const sorted = [...list].sort((a,b)=>a.date.localeCompare(b.date));
+
+      mainChart.data.labels = sorted.map(e => e.date);
+      mainChart.data.datasets[0].data = sorted.map(e => num(e.co2Tons));
+      mainChart.data.datasets[1].data = sorted.map(e => num(e.stackDustKg));
+      mainChart.data.datasets[2].data = sorted.map(e => num(e.wastewaterM3));
+      mainChart.data.datasets[3].data = sorted.map(e => num(e.solidWasteKg));
+      mainChart.update();
+
+      forecastChart.data.datasets[0].data = buildForecast(sorted, "co2Tons", 3);
+      forecastChart.data.datasets[1].data = buildForecast(sorted, "wastewaterM3", 3);
+      forecastChart.data.datasets[2].data = buildForecast(sorted, "solidWasteKg", 3);
+      forecastChart.update();
+    }
+
+    function refreshUI(){
+      const list = filteredEntries();
+      updateTotals(list);
+      renderLatest(list);
+      renderEntries(list);
+      renderRanking(list);
+      updateCharts(list);
+    }
+
+    function saveRecord(){
+      const data = getFormData();
+
+      if(!data.siteName.trim()){
+        alert("Obyekt nomini kiriting.");
+        return;
+      }
+
+      const record = {
+        ...data,
+        id: Date.now().toString(),
+        createdAt: new Date().toISOString()
+      };
+
+      entries.unshift(record);
+      saveEntries();
+      clearForm();
+      refreshUI();
+      alert("Ma'lumot saqlandi.");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c=>c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    formIds.forEach(id=>{
+      const el = document.getElementById(id);
+      el.addEventListener("input", updateLiveCalculations);
+      el.addEventListener("change", updateLiveCalculations);
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", saveRecord);
+    document.getElementById("clearBtn").addEventListener("click", clearForm);
+
+    document.getElementById("exportJsonBtn").addEventListener("click", ()=>{
+      downloadFile("eco-coal-monitor-data.json", JSON.stringify(entries, null, 2), "application/json");
+    });
+
+    document.getElementById("exportCsvBtn").addEventListener("click", ()=>{
+      downloadFile("eco-coal-monitor-data.csv", toCSV(entries), "text/csv;charset=utf-8;");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", refreshUI);
+    document.getElementById("filterType").addEventListener("change", refreshUI);
+
+    loadEntries();
+    setToday();
+    updateLiveCalculations();
+    refreshUI();
+  </script>
 </body>
 </html>
